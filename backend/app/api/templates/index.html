@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Store</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            padding-bottom: 60px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .auth-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .cart-count {
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+        
+        .main-content {
+            padding: 2rem 0;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: white;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+        
+        .product-info {
+            padding: 1rem;
+        }
+        
+        .product-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .product-price {
+            font-size: 1.2rem;
+            color: #e44d26;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 400px;
+            position: relative;
+        }
+        
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .cart-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100%;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s;
+            padding: 2rem;
+            overflow-y: auto;
+            z-index: 999;
+        }
+        
+        .cart-sidebar.active {
+            right: 0;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            z-index: 10000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease;
+            display: none;
+            max-width: 400px;
+            word-wrap: break-word;
+        }
+        
+        .notification.error {
+            background: #ff4757;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+        
+        .debug-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 10px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Уведомление -->
+    <div id="notification" class="notification"></div>
+    
+    <!-- Кнопка отладки -->
+    <button class="debug-btn" onclick="testLogin()">🔧 Тест входа</button>
+    
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">🛒 E-Shop</a>
+                
+                <nav>
+                    <ul>
+                        <li><a href="#" onclick="loadProducts()">Все товары</a></li>
+                        <li><a href="#" onclick="loadProducts('Электроника')">Электроника</a></li>
+                        <li><a href="#" onclick="loadProducts('Одежда')">Одежда</a></li>
+                        <li><a href="#" onclick="loadProducts('Книги')">Книги</a></li>
+                        <li><a href="#" id="cart-link" onclick="toggleCart()">
+                            Корзина <span id="cart-count" class="cart-count">0</span>
+                        </a></li>
+                    </ul>
+                </nav>
+                
+                <div class="auth-section">
+                    <div id="user-info" class="user-info" style="display: none;">
+                        <span id="username"></span>
+                        <button onclick="logout()" class="btn btn-danger">Выйти</button>
+                    </div>
+                    <button onclick="showLogin()" class="btn btn-primary" id="login-btn">Войти</button>
+                    <button onclick="showRegister()" class="btn btn-secondary" id="register-btn">Регистрация</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <h1 id="welcome-title">Добро пожаловать в наш магазин!</h1>
+            <p>Выберите товары из каталога ниже:</p>
+            
+            <div class="products-grid" id="products-grid">
+                <!-- Товары будут загружаться здесь -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно входа -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('login-modal')">&times;</span>
+            <h2>Вход</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email:</label>
+                    <input type="email" id="login-email" placeholder="test@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль:</label>
+                    <input type="password" id="login-password" placeholder="password123" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Войти</button>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                    <p><strong>Тестовый пользователь:</strong></p>
+                    <p>Email: test@example.com</p>
+                    <p>Пароль: password123</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('register-modal')">&times;</span>
+            <h2>Регистрация</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Имя:</label>
+                    <input type="text" id="register-name" placeholder="Иван Иванов" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email:</label>
+                    <input type="email" id="register-email" placeholder="ivan@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Пароль:</label>
+                    <input type="password" id="register-password" placeholder="Минимум 6 символов" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Боковая панель корзины -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <h2>Корзина</h2>
+        <div id="cart-items">
+            <p>Корзина пуста</p>
+        </div>
+        <div id="cart-total" style="margin-top: 2rem; font-size: 1.2rem; font-weight: bold;"></div>
+        <button onclick="checkout()" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+            Оформить заказ
+        </button>
+        <button onclick="toggleCart()" class="btn" style="width: 100%; margin-top: 0.5rem;">
+            Закрыть
+        </button>
+    </div>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let authToken = null;
+        let currentUser = null;
+        const API_URL = 'http://localhost:8000/api/v1';
+        
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        
+        // Показать уведомление
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type === 'error' ? 'error' : ''}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.animation = '';
+                }, 300);
+            }, 3000);
+        }
+        
+        // Получить заголовки для запросов
+        function getHeaders(contentType = 'application/json') {
+            const headers = {
+                'Content-Type': contentType
+            };
+            
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            
+            return headers;
+        }
+        
+        // Проверить авторизацию при загрузке
+        function checkAuth() {
+            authToken = localStorage.getItem('authToken');
+            const userData = localStorage.getItem('user');
+            
+            console.log('checkAuth: token =', authToken ? authToken.substring(0, 20) + '...' : 'null');
+            console.log('checkAuth: userData =', userData);
+            
+            if (authToken && userData) {
+                try {
+                    currentUser = JSON.parse(userData);
+                    updateUIAfterLogin();
+                    // После входа проверяем корзину
+                    setTimeout(() => loadCart(), 100);
+                } catch (e) {
+                    console.error('Error parsing user data:', e);
+                    logout();
+                }
+            } else {
+                updateUIAfterLogout();
+            }
+        }
+        
+        // Обновить UI после входа
+        function updateUIAfterLogin() {
+            document.getElementById('login-btn').style.display = 'none';
+            document.getElementById('register-btn').style.display = 'none';
+            document.getElementById('user-info').style.display = 'flex';
+            document.getElementById('username').textContent = currentUser.username || currentUser.email;
+            document.getElementById('welcome-title').textContent = `Добро пожаловать, ${currentUser.username || currentUser.email}!`;
+        }
+        
+        // Обновить UI после выхода
+        function updateUIAfterLogout() {
+            document.getElementById('login-btn').style.display = 'block';
+            document.getElementById('register-btn').style.display = 'block';
+            document.getElementById('user-info').style.display = 'none';
+            document.getElementById('welcome-title').textContent = 'Добро пожаловать в наш магазин!';
+            document.getElementById('cart-count').textContent = '0';
+            document.getElementById('cart-items').innerHTML = '<p>Корзина пуста</p>';
+            document.getElementById('cart-total').textContent = '';
+        }
+        
+        // ========== ТЕСТОВАЯ ФУНКЦИЯ ДЛЯ ОТЛАДКИ ==========
+        async function testLogin() {
+            console.clear();
+            console.log('=== ТЕСТ ВХОДА ===');
+            
+            try {
+                const email = 'test@example.com';
+                const password = 'password123';
+                
+                console.log('1. Пробуем вход с:', { email, password });
+                
+                // Способ 1: Используем URLSearchParams правильно
+                const params = new URLSearchParams();
+                params.append('username', email);
+                params.append('password', password);
+                
+                console.log('2. Параметры:', params.toString());
+                
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Accept': 'application/json'
+                    },
+                    body: params.toString()
+                });
+                
+                console.log('3. Статус ответа:', response.status);
+                console.log('4. Заголовки ответа:', [...response.headers.entries()]);
+                
+                const text = await response.text();
+                console.log('5. Текст ответа:', text);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${text}`);
+                }
+                
+                const data = JSON.parse(text);
+                console.log('6. JSON ответ:', data);
+                
+                // Сохраняем токен
+                authToken = data.access_token;
+                currentUser = data.user;
+                
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                
+                updateUIAfterLogin();
+                showNotification('Тест входа успешен!');
+                
+                // Тестируем корзину с полученным токеном
+                console.log('7. Тестируем корзину...');
+                await testCart();
+                
+            } catch (error) {
+                console.error('❌ Ошибка теста:', error);
+                showNotification('Ошибка теста: ' + error.message, 'error');
+            }
+            
+            console.log('=== КОНЕЦ ТЕСТА ===');
+        }
+        
+        async function testCart() {
+            try {
+                console.log('testCart: token =', authToken ? authToken.substring(0, 20) + '...' : 'null');
+                
+                const response = await fetch(`${API_URL}/cart/`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                console.log('Корзина статус:', response.status);
+                
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${text}`);
+                }
+                
+                const data = await response.json();
+                console.log('Корзина данные:', data);
+                
+                // Обновляем UI
+                const cartCount = data.items.reduce((total, item) => total + item.quantity, 0);
+                document.getElementById('cart-count').textContent = cartCount;
+                
+                showNotification('Корзина загружена!');
+                
+            } catch (error) {
+                console.error('Ошибка загрузки корзины:', error);
+                showNotification('Ошибка корзины: ' + error.message, 'error');
+            }
+        }
+        
+        // ========== АВТОРИЗАЦИЯ (ИСПРАВЛЕННАЯ) ==========
+        
+        async function login() {
+            try {
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                console.log('Login attempt with:', { email, password });
+                
+                if (!email || !password) {
+                    showNotification('Заполните все поля', 'error');
+                    return;
+                }
+                
+                // Используем fetch вместо axios для лучшего контроля
+                const params = new URLSearchParams();
+                params.append('username', email);
+                params.append('password', password);
+                
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Accept': 'application/json'
+                    },
+                    body: params.toString()
+                });
+                
+                console.log('Login response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Login error response:', errorText);
+                    
+                    let errorMsg = 'Ошибка входа';
+                    try {
+                        const errorData = JSON.parse(errorText);
+                        errorMsg = errorData.detail || errorMsg;
+                    } catch (e) {
+                        errorMsg = errorText || errorMsg;
+                    }
+                    
+                    throw new Error(errorMsg);
+                }
+                
+                const data = await response.json();
+                console.log('Login success data:', data);
+                
+                authToken = data.access_token;
+                currentUser = data.user;
+                
+                // Сохраняем в localStorage
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                
+                closeModal('login-modal');
+                updateUIAfterLogin();
+                showNotification('Вход выполнен успешно!');
+                
+                // Загружаем корзину после входа
+                setTimeout(() => loadCart(), 100);
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                showNotification(error.message, 'error');
+            }
+        }
+        
+        async function register() {
+            try {
+                const name = document.getElementById('register-name').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                
+                if (!name || !email || !password) {
+                    showNotification('Заполните все поля', 'error');
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    showNotification('Пароль должен быть не менее 6 символов', 'error');
+                    return;
+                }
+                
+                const userData = {
+                    email: email,
+                    full_name: name,
+                    password: password,
+                    username: email.split('@')[0]
+                };
+                
+                console.log('Register attempt with:', userData);
+                
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                console.log('Register response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Register error response:', errorText);
+                    
+                    let errorMsg = 'Ошибка регистрации';
+                    try {
+                        const errorData = JSON.parse(errorText);
+                        errorMsg = errorData.detail || errorMsg;
+                    } catch (e) {
+                        errorMsg = errorText || errorMsg;
+                    }
+                    
+                    throw new Error(errorMsg);
+                }
+                
+                const data = await response.json();
+                console.log('Register success data:', data);
+                
+                authToken = data.access_token;
+                currentUser = data.user;
+                
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                
+                closeModal('register-modal');
+                updateUIAfterLogin();
+                showNotification('Регистрация успешна!');
+                
+                // Загружаем корзину после регистрации
+                setTimeout(() => loadCart(), 100);
+                
+            } catch (error) {
+                console.error('Register error:', error);
+                showNotification(error.message, 'error');
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('user');
+            authToken = null;
+            currentUser = null;
+            updateUIAfterLogout();
+            showNotification('Вы вышли из системы');
+        }
+        
+        // ========== ТОВАРЫ ==========
+        
+        async function loadProducts(category = null) {
+            try {
+                let url = `${API_URL}/products/`;
+                if (category) {
+                    url += `?category=${encodeURIComponent(category)}`;
+                }
+                
+                const response = await fetch(url);
+                const products = await response.json();
+                
+                const grid = document.getElementById('products-grid');
+                grid.innerHTML = '';
+                
+                if (products.length === 0) {
+                    grid.innerHTML = '<p>Товары не найдены</p>';
+                    return;
+                }
+                
+                products.forEach(product => {
+                    const productCard = `
+                        <div class="product-card">
+                            <img src="${product.image_url || 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400'}" 
+                                 alt="${product.name}" 
+                                 class="product-image">
+                            <div class="product-info">
+                                <h3 class="product-title">${product.name}</h3>
+                                <p>${product.description || 'Описание отсутствует'}</p>
+                                <div class="product-price">$${product.price.toFixed(2)}</div>
+                                <button onclick="addToCart(${product.id})" 
+                                        class="btn btn-primary"
+                                        ${product.stock_quantity === 0 ? 'disabled' : ''}>
+                                    ${product.stock_quantity === 0 ? 'Нет в наличии' : 'В корзину'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML += productCard;
+                });
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('products-grid').innerHTML = '<p>Ошибка загрузки товаров</p>';
+            }
+        }
+        
+        // ========== КОРЗИНА ==========
+        
+        async function loadCart() {
+    if (!authToken) {
+        console.log('loadCart: нет токена, пропускаем');
+        document.getElementById('cart-count').textContent = '0';
+        document.getElementById('cart-items').innerHTML = '<p>Войдите для просмотра корзины</p>';
+        return;
+    }
+    
+    try {
+        console.log('loadCart: загружаем с токеном', authToken.substring(0, 20) + '...');
+        
+        // Отправляем токен как query параметр
+        const response = await fetch(`${API_URL}/cart/?token=${encodeURIComponent(authToken)}`, {
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+                
+                console.log('loadCart: статус ответа', response.status);
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        console.log('loadCart: токен недействителен, выходим');
+                        logout();
+                        return;
+                    }
+                    
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const cart = await response.json();
+                console.log('loadCart: данные корзины', cart);
+                
+                const cartCount = cart.items.reduce((total, item) => total + item.quantity, 0);
+                document.getElementById('cart-count').textContent = cartCount;
+                
+                // Обновляем содержимое боковой панели
+                const cartItemsDiv = document.getElementById('cart-items');
+                const cartTotalDiv = document.getElementById('cart-total');
+                
+                let total = 0;
+                cartItemsDiv.innerHTML = '';
+                
+                if (cart.items && cart.items.length > 0) {
+                    cart.items.forEach(item => {
+                        const product = item.product || { name: `Товар #${item.product_id}`, price: 0 };
+                        const price = product.price || 0;
+                        
+                        total += price * item.quantity;
+                        
+                        const itemHtml = `
+                            <div class="cart-item">
+                                <div>
+                                    <h4>${product.name}</h4>
+                                    <p>$${price.toFixed(2)} × ${item.quantity}</p>
+                                </div>
+                                <button onclick="removeFromCart(${item.id})" class="btn btn-danger">×</button>
+                            </div>
+                        `;
+                        cartItemsDiv.innerHTML += itemHtml;
+                    });
+                    
+                    cartTotalDiv.textContent = `Итого: $${total.toFixed(2)}`;
+                } else {
+                    cartItemsDiv.innerHTML = '<p>Корзина пуста</p>';
+                    cartTotalDiv.textContent = '';
+                }
+                
+            } catch (error) {
+                console.error('Error loading cart:', error);
+                showNotification('Ошибка загрузки корзины', 'error');
+            }
+        }
+        
+        async function addToCart(productId) {
+            if (!authToken) {
+                showNotification('Пожалуйста, войдите в систему', 'error');
+                showLogin();
+                return;
+            }
+            
+            try {
+                console.log('addToCart: добавляем товар', productId);
+                
+                const response = await fetch(`${API_URL}/cart/items/`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        product_id: productId,
+                        quantity: 1
+                    })
+                });
+                
+                console.log('addToCart: статус ответа', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                await loadCart();
+                showNotification('Товар добавлен в корзину!');
+                
+            } catch (error) {
+                console.error('Add to cart error:', error);
+                showNotification('Ошибка: ' + error.message, 'error');
+                
+                if (error.message.includes('401')) {
+                    logout();
+                }
+            }
+        }
+        
+        async function removeFromCart(itemId) {
+            if (!authToken) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/cart/items/${itemId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                await loadCart();
+                showNotification('Товар удален из корзины');
+                
+            } catch (error) {
+                console.error('Remove from cart error:', error);
+                showNotification('Ошибка удаления товара', 'error');
+            }
+        }
+        
+        function toggleCart() {
+            if (!authToken) {
+                showNotification('Пожалуйста, войдите в систему', 'error');
+                showLogin();
+                return;
+            }
+            
+            const cartSidebar = document.getElementById('cart-sidebar');
+            cartSidebar.classList.toggle('active');
+            
+            // Обновляем корзину при открытии
+            if (cartSidebar.classList.contains('active')) {
+                loadCart();
+            }
+        }
+        
+        async function checkout() {
+            if (!authToken) {
+                showNotification('Пожалуйста, войдите в систему', 'error');
+                return;
+            }
+            
+            try {
+                showNotification('Заказ оформлен! В реальном проекте здесь будет переход к оплате.');
+                
+                // Очищаем корзину после оформления
+                setTimeout(() => {
+                    loadCart();
+                    toggleCart();
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Checkout error:', error);
+                showNotification('Ошибка оформления заказа', 'error');
+            }
+        }
+        
+        // ========== УПРАВЛЕНИЕ МОДАЛЬНЫМИ ОКНАМИ ==========
+        
+        function showLogin() {
+            document.getElementById('login-modal').style.display = 'block';
+            document.getElementById('login-email').value = 'test@example.com';
+            document.getElementById('login-password').value = 'password123';
+        }
+        
+        function showRegister() {
+            document.getElementById('register-modal').style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            if (modalId === 'register-modal') {
+                document.getElementById('register-form').reset();
+            }
+        }
+        
+        // Закрытие модальных окон при клике вне их
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM загружен, проверяем авторизацию...');
+            checkAuth();
+            loadProducts();
+            
+            // Форма входа
+            document.getElementById('login-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await login();
+            });
+            
+            // Форма регистрации
+            document.getElementById('register-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await register();
+            });
+            
+            // Кнопка закрытия в корзине
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.getElementById('cart-sidebar').classList.remove('active');
+                }
+            });
+            
+            console.log('Инициализация завершена');
+        });
+    </script>
+</body>
+</html>
